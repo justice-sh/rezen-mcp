@@ -8,7 +8,7 @@ Phases are small enough to finish in days, and each has **exit criteria**: a pha
 | ----- | -------------------------------------- | ---------- | ----------- |
 | 0     | Scaffold and docs                      | 2026-11-20 | Done        |
 | 1     | Core tools                             | 2026-11-27 | Done        |
-| 2     | Postgres, tenancy, auth                | 2026-12-02 | In progress |
+| 2     | Postgres, tenancy, auth                | 2026-12-02 | Done        |
 | 3     | Eval suite                             | 2026-12-07 | Not started |
 | 4     | HTTP transport, deployment, benchmarks | 2026-12-10 | Not started |
 | 5     | Polish and launch                      | 2026-12-14 | Not started |
@@ -87,7 +87,7 @@ Rules for slices:
 - [x] Remove the in-memory store: Postgres is the only store, and `DATA_STORE` and `SCHOOL_ID` are gone (ADR-023)
 - [x] Row-level security policies as a second isolation layer: a restricted role, a policy per tenant table, and a read-only transaction per school (ADR-024)
 - [x] Remove `schoolId` from tool inputs (documented breaking change; ADR-022)
-- [ ] Isolation tests: school A's token against every tool and every school B ID
+- [x] Isolation matrix: school A's server against every tool and every school B ID, with each layer alone and both (ADR-025)
 
 **Exit criteria:** isolation tests pass for every tool; the app runs against a local or hosted Postgres with no real data; `.env.example` is complete.
 
@@ -159,3 +159,4 @@ Rules for slices:
 | 2026-11-26 | Phase 2 slice 9: the server serves one school, from `SCHOOL_TOKEN` (Postgres) or `SCHOOL_ID` (memory); tools read through `SchoolRepository`; `schoolId` removed (ADR-022).                                                                                                         |
 | 2026-11-27 | Phase 2 slice 10: the in-memory store, `DATA_STORE` and `SCHOOL_ID` removed; Postgres is the only store and `SCHOOL_TOKEN` is always required; tests read from throwaway Postgres databases (ADR-023). Row-level security is now slice 11 and the isolation matrix slice 12.        |
 | 2026-11-27 | Phase 2 slice 11: row-level security. Role `rezen_app` (read-only, no tokens), policies on `schools`, `classes`, `students` and `scores`, every query run as that role for one school; `DataStore.repositoryFor` replaces `repository` (ADR-024). The isolation matrix is slice 12. |
+| 2026-11-28 | Phase 2 slice 12 and phase complete: the isolation matrix (every tool, every ID of the other school, with each layer alone and both, plus a control that leaks) and a test that `.env.example` is complete and loads (ADR-025). All exit criteria are met.                          |
