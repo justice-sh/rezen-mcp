@@ -103,11 +103,13 @@ Rules for slices:
 - [ ] 30 to 50 cases across all categories in the spec
 - [ ] Programmatic grading against ground truth from the dataset
 - [ ] Results written to `evals/results/` with date, model identifiers and dataset seed
-- [ ] Run against at least two models
+- [ ] Run against DeepSeek, with a runner that takes other models later without changes (ADR-026)
 - [ ] Failure analysis: why each failure happened, and what was changed (usually tool descriptions)
 - [ ] Re-run after fixes and record the delta
 
 **Exit criteria:** results table in the README, including failures and what was learned.
+
+**Slices:** (1) Case format and ground truth: the spec's eval section made exact, a validated case schema and loader, expected answers computed from the seeded dataset, and a printable answer sheet for checking cases by hand. (2) Scoring: grade one transcript for tool selection, arguments, answer correctness, refusal and call count. (3) Runner: the agent loop against the real server, a `ModelAdapter` interface, a scripted model for tests, and a `pnpm evals` command. (4) Results and report: the result file (date, requested and reported model IDs, dataset seed and fingerprint, repeats) and a table with variance. (5) Model adapter and registry: one OpenAI-compatible adapter (plain `fetch`) and a registry of named models with DeepSeek as the first entry; another OpenAI-compatible model is one registry entry, and another API format is one new adapter. (6) Cases: discovery, lookup and cross-school refusal. (7) Cases: ranking, ties and missing scores. (8) Cases: ambiguity and multi-step, bringing the total to 30 to 50. (9) Baseline run on DeepSeek, results committed, failure analysis. (10) Fixes from the analysis, usually tool descriptions; sized after slice 9. (11) Re-run, record the delta, README results table and phase close.
 
 **Risks:** evals that only show passes, and non-determinism. Record seeds and model versions, and report variance if a case is flaky.
 
@@ -160,3 +162,4 @@ Rules for slices:
 | 2026-11-27 | Phase 2 slice 10: the in-memory store, `DATA_STORE` and `SCHOOL_ID` removed; Postgres is the only store and `SCHOOL_TOKEN` is always required; tests read from throwaway Postgres databases (ADR-023). Row-level security is now slice 11 and the isolation matrix slice 12.        |
 | 2026-11-27 | Phase 2 slice 11: row-level security. Role `rezen_app` (read-only, no tokens), policies on `schools`, `classes`, `students` and `scores`, every query run as that role for one school; `DataStore.repositoryFor` replaces `repository` (ADR-024). The isolation matrix is slice 12. |
 | 2026-11-28 | Phase 2 slice 12 and phase complete: the isolation matrix (every tool, every ID of the other school, with each layer alone and both, plus a control that leaks) and a test that `.env.example` is complete and loads (ADR-025). All exit criteria are met.                          |
+| 2026-11-28 | Phase 3 split into 11 slices, with DeepSeek as the only model for now (ADR-026); none started.                                                                                                                                                                                      |

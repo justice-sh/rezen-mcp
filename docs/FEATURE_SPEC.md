@@ -127,7 +127,7 @@ Evals measure how well an assistant _uses_ the tools, not just whether the tools
 - **Dataset:** 30 to 50 prompts in JSONL, each with expected tool calls, expected answer checks computed from the synthetic dataset, and a category.
 - **Categories:** discovery, lookup, ranking, ties, missing scores, ambiguity, cross-school refusal.
 - **Metrics:** tool-selection accuracy, argument accuracy, answer correctness, refusal correctness, tool calls per task, latency.
-- **Runs:** at least two models, a fixed dataset seed, results committed with date and model identifiers.
+- **Runs:** DeepSeek for now (ADR-026), a fixed dataset seed, repeated runs to show variance, and results committed with date and model identifiers. The runner is model-agnostic: another OpenAI-compatible model is one registry entry, and another API format is one new adapter.
 - **Failures are published** with analysis, and fixes (usually to tool descriptions) are recorded.
 
 ## 10. Non-functional targets
