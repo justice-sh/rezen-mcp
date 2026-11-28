@@ -176,3 +176,10 @@ An **ADR** (Architecture Decision Record) is a short note on one decision that s
 - **Context:** The spec requires a test proving school A's token can never read school B's data through any tool, with each layer holding on its own.
 - **Decision:** `tests/isolation-matrix.test.ts` sends every ID of the other school to every registered tool under three settings (both layers, school view only, row-level security only) and requires the same error as for an unknown ID; a new tool fails the test until it is added to the matrix.
 - **Consequences:** Breaking either layer alone now fails the matrix; the limits are two schools, a check that relies on IDs embedding the school ID, and a token checked only at startup, so Phase 4 HTTP needs the matrix per request.
+
+## ADR-026: Evals run on DeepSeek alone for now, behind a model-agnostic runner
+
+- **Status:** Accepted (2026-11-28); changes the "at least two models" target in the spec and plan
+- **Context:** The plan asked for at least two models, but the maintainer will use DeepSeek alone for now and wants to test other models later.
+- **Decision:** The runner talks to models through a `ModelAdapter` interface and a registry of named models, with one OpenAI-compatible adapter and DeepSeek as the first entry; repeated runs, not a second model, show variance.
+- **Consequences:** Phase 3 can finish with one model, but the results cannot show how models differ until another is added, which is one registry entry or one new adapter.
