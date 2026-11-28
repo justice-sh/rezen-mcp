@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets AI assistants answer questions about school results (classes, scores, rankings, report-card data), with a tested tool surface and a reproducible eval suite.
 
-> **Status: Phase 2 in progress (Postgres, tenancy, auth).** Phases 0 and 1 are done: the grading logic and the read-only tools work. The server reads Postgres only and serves one school, chosen by a token. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for what's next.
+> **Status: Phase 2 done (Postgres, tenancy, auth). Phase 3 (evals) is next.** The grading logic and the read-only tools work. The server reads Postgres only and serves one school, chosen by a token, and a test matrix proves that one school can never read another's data. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for what's next.
 
 > **All data in this repository is synthetic.** No real students, schools or records are used, ever.
 
@@ -66,6 +66,8 @@ pnpm db:token revoke <tokenId>                # stop a token from working
 The server serves **one school**, decided once when it starts, and no tool takes a school ID (ADR-022). The school is the one `SCHOOL_TOKEN` belongs to: make a token with `pnpm db:token issue`, and set it as `SCHOOL_TOKEN` in `.env` or the environment. The server will not start without a valid token, and a malformed, unknown and revoked token all give the same message. A token is checked when the server starts, so revoking one stops the next start, not a server that is already running.
 
 Isolation has two layers. The server only reads through that school's view, and under it Postgres itself limits every query to the school: the server switches to a read-only role (`rezen_app`) and row-level security shows that role only the school's rows. That role cannot read the token table or write anything (ADR-024). `pnpm db:migrate` creates the role, and the server stops at startup with a message if it is missing.
+
+The isolation matrix (`tests/isolation-matrix.test.ts`, ADR-025) sends every ID of the other school to every tool, with each layer on its own and with both, and requires the same reply as for an ID that does not exist. It is built from the tools the server registers, so a tool added without a matrix entry fails the tests.
 
 ### Running the server
 

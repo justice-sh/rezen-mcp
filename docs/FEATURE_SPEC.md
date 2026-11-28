@@ -3,7 +3,7 @@
 |                  |                      |
 | ---------------- | -------------------- |
 | **Status**       | Draft v0.1 (Phase 0) |
-| **Last updated** | 2026-11-25           |
+| **Last updated** | 2026-11-28           |
 | **Owner**        | Justice N.           |
 
 ## 1. Problem
@@ -118,7 +118,7 @@ All tools are read-only (`readOnlyHint: true`). An unknown ID and a different sc
 - **School scope (Phase 2, ADR-021):** a `SchoolRepository` is one school's view of the data. Nothing on it takes a school ID, and another school's class or student looks exactly like an unknown ID (`undefined` for one item, an empty list for a list), so existence is never leaked. It works over either store. Subjects, terms and the current term are shared by every school. Every tool reads through it (ADR-022).
 - **Identity (Phase 2, ADR-022):** the server serves one school, decided once at startup, before any tool exists. The school is the one `SCHOOL_TOKEN` belongs to, and the server refuses to start without a token that is valid. A malformed, unknown and revoked token give the same message, and no message contains a token. There is no other way to choose a school: `SCHOOL_ID` was removed (ADR-023), and setting it is a configuration error. Tools no longer take `schoolId`; an extra `schoolId` argument is ignored, so a caller cannot steer the server to another school. Every tool reads through the school's `SchoolRepository`. A token is checked once, at startup; Streamable HTTP (Phase 4) will check it on every request.
 - **Row-level security (Phase 2, ADR-024):** the second isolation layer is in Postgres. The server runs every query as the role `rezen_app`, inside a read-only transaction that names one school, and policies on `schools`, `classes`, `students` and `scores` show that role only that school's rows. With no school named, it sees none. The role can read the six data tables and nothing else (not `school_tokens`), and cannot write. Subjects and terms are shared by every school. The server holds no unrestricted repository after startup, and it refuses to start if the role is missing or unusable. The layer protects against mistakes in the code that builds queries, not against someone who can run arbitrary SQL as the connecting user.
-- A test must prove school A's token can never read school B's data, through every tool. _(Slice 9 tests each tool for the other school's IDs; slice 11 tests the database layer directly; the full matrix, every tool against every other school's ID with both layers, is slice 12.)_
+- **Isolation matrix (Phase 2, ADR-025):** a test proves school A's server can never read school B's data, through every tool, and the other way round. It sends every class ID and every student ID of the other school to every tool that takes one, with the term omitted, with each real term and with an unknown term, and requires the reply to be the same as for an ID that does not exist. It does this with both layers on, with the school view alone and with row-level security alone, so each layer is shown to hold by itself. It also checks that a school's own IDs work and name nothing of the other school, that a `schoolId` argument changes nothing, that the prompt and resource give nothing away, and that two schools served at once from one connection pool stay apart. It is built from the tools the server registers, so a new tool that is not added to it fails the build. A control run with no layer shows the data leaking, so a passing matrix is not an empty one.
 
 ## 9. Evals
 

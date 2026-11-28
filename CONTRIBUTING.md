@@ -14,5 +14,6 @@ Thanks for taking a look. This project is intentionally small and spec-driven.
 2. Add repository methods behind the `Repository` interface if new data is needed.
 3. Implement it in `src/tools/<tool-name>.ts` and register it in `src/server.ts`.
 4. Add tests that call it through a real MCP client (see `tests/list-classes.test.ts`).
-5. Add eval cases for it once the eval suite exists (Phase 3).
-6. Keep the tool description short and unambiguous. Models choose tools from descriptions.
+5. Add it to `TOOLS` in `tests/isolation-matrix.test.ts`, with the ID argument it takes, so the other school's IDs are tried against it. The tests fail until you do.
+6. Add eval cases for it once the eval suite exists (Phase 3).
+7. Keep the tool description short and unambiguous. Models choose tools from descriptions.
