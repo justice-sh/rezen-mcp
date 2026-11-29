@@ -197,3 +197,10 @@ An **ADR** (Architecture Decision Record) is a short note on one decision that s
 - **Context:** Slice 1 gave every case its facts and routes but not how close terms must be, what counts as a match, or how the metrics split. The spec said a run "passes tool selection when it satisfies any route", and a route includes arguments, so argument accuracy could not be reported on its own.
 - **Decision:** `scoreTranscript` grades one transcript with no I/O. Tool selection compares tool names, arguments compare whole routes, and a cross-school case is scored as a refusal instead of an answer. Facts are whole words within 10 words of each other that cannot share a word, case is ignored except for a single letter (grade `A` is not "a"), and no model judges answers.
 - **Consequences:** Scoring is cheap, repeatable and explains every failure, and the 10 words are one constant. The cost is false passes (a number near the wrong name, a sentence that denies a fact) and false failures (an oddly worded correct answer), so failures are read by a person, and the results keep each final answer.
+
+## ADR-029: One branch per phase, one commit per slice
+
+- **Status:** Accepted (2026-11-29); changes the one-pull-request-per-slice rule in the plan
+- **Context:** A branch and a merge for every slice made small, reviewable changes cost more in overhead than they were worth.
+- **Decision:** A phase lives on one branch (`<author>-phase-<n>`) with one commit per slice, merged to `main` with a merge commit, and anything outside the phase gets its own branch; CI runs on every push to any branch.
+- **Consequences:** Reviewers can still go commit by commit and `main` takes fewer merges, but a pushed commit is corrected with a follow-up commit rather than rewritten, and a fix to `main` mid-phase must be merged into the phase branch with `git merge main`.

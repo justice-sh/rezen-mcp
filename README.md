@@ -170,7 +170,7 @@ docs/          spec, plan, decision log, AI workflow
 
 ## How this project is run
 
-Work is spec-first: feature, then phases, then slices of one reviewable pull request each, built one at a time. AI assistance is used under written rules. Read:
+Work is spec-first: feature, then phases, then slices of one reviewable commit each, on one branch per phase, built one at a time. AI assistance is used under written rules. Read:
 
 - [`docs/FEATURE_SPEC.md`](docs/FEATURE_SPEC.md): what we're building and what we're not
 - [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md): phases, tasks, and exit criteria
