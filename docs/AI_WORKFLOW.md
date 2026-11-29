@@ -6,20 +6,28 @@ AI assistants help build this project. This document defines how, so the work st
 
 1. **Humans own decisions.** AI proposes; the maintainer decides. Direction-changing choices are recorded in `docs/DECISIONS.md` only after human approval.
 2. **Spec before code.** AI is given the relevant section of `docs/FEATURE_SPEC.md` and the current phase from `docs/IMPLEMENTATION_PLAN.md`, and works within them.
-3. **Small slices, one at a time.** Work is broken down as feature, phase, slice (see "How work is broken down" in `docs/IMPLEMENTATION_PLAN.md`). AI builds one slice, hands it over, and stops. It starts the next only after the maintainer has reviewed and merged it, and it does not pre-build later slices. Large AI-generated diffs are split before review.
+3. **Small slices, one at a time.** Work is broken down as feature, phase, slice (see "How work is broken down" in `docs/IMPLEMENTATION_PLAN.md`). AI builds one slice, hands it over, and stops. It starts the next only after the maintainer has reviewed and committed it to the phase branch, and it does not pre-build later slices. Large AI-generated diffs are split before review.
 4. **Verified, not trusted.** Nothing merges unless `pnpm check` passes and a human has read every changed line.
 5. **No sensitive input.** No secrets, real student or school data, or real database URLs are ever put into prompts.
 
 ## The loop
 
-1. Take the next slice of the current phase. At the start of a phase, propose the slice list and wait for the maintainer to confirm it.
+1. Take the next slice of the current phase. At the start of a phase, propose the slice list and wait for the maintainer to confirm it. Each phase has one branch, `<author>-phase-<n>` (`<author>` is the person doing the work, so two people never share a branch name), and each slice is one commit on it.
 2. Update the spec if behaviour changes (human reviews the spec diff first).
 3. Ask the AI for tests first, or alongside the implementation.
 4. Run `pnpm check`.
 5. Read the full diff. Question anything surprising. Check library APIs against real documentation or the installed package, not memory.
-6. Commit with a Conventional Commit message. AI-assisted commits carry the trailer `Assisted-by: Claude`.
+6. Commit the slice to the phase branch with a Conventional Commit message. AI-assisted commits carry the trailer `Assisted-by: Claude`. Amend the commit while it is unpushed; once pushed, add a small follow-up commit instead of rewriting history.
 7. Tick the task in the plan, and add a line to the plan's status log.
-8. After the merge, check `main` (fresh clone, `pnpm check`) before starting the next slice.
+8. Check the phase branch (fresh clone of the branch, `pnpm check`) before starting the next slice.
+9. When the phase is finished, open one pull request from the phase branch and merge it with a merge commit, so the per-slice commits stay in history. Then check `main` the same way.
+
+## Fixes outside the phase
+
+A fix or change that is not part of the current phase gets its own branch (`<author>-<short-description>`), one commit per simple change, and its own pull request.
+
+- **The fix does not need the phase's work.** Branch from `main`, fix, merge. Then bring it into the phase branch with `git merge main` and carry on.
+- **The fix needs the phase's finished slices.** Commit the fix on the phase branch as its own commit and merge the phase branch. This ships every slice committed so far, so do it only when `main` is fine with them. Every commit passes `pnpm check` on its own, so the tip is always mergeable.
 
 ## What AI does here
 

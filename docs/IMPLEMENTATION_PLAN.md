@@ -16,8 +16,8 @@ Phases are small enough to finish in days, and each has **exit criteria**: a pha
 ## Working agreements
 
 - Spec first: change `docs/FEATURE_SPEC.md` **before** changing behaviour.
-- One small PR (or commit) per task. Conventional Commits.
-- `pnpm check` must pass before every commit to `main`.
+- One commit per slice, on one branch per phase (`<author>-phase-<n>`). A fix or change outside the phase gets its own branch. Conventional Commits.
+- `pnpm check` must pass before every commit, and `main` only receives pull requests.
 - Decisions that change direction go in `docs/DECISIONS.md`.
 - AI assistance follows `docs/AI_WORKFLOW.md`.
 
@@ -27,13 +27,14 @@ Feature first, then phases, then slices.
 
 1. **Feature.** Work starts from a feature in `docs/FEATURE_SPEC.md`, written or changed before the code.
 2. **Phase.** The plan groups the features into phases. Each phase has goals and exit criteria (below).
-3. **Slice.** When a phase starts, it is split into slices, listed on the phase's **Slices** line, and the maintainer confirms the list before any code is written. A slice is one pull request that a person can review in one sitting: one concern, its own tests and doc updates, and it passes `pnpm check` on its own.
+3. **Slice.** When a phase starts, it is split into slices, listed on the phase's **Slices** line, and the maintainer confirms the list before any code is written. A slice is one commit on the phase branch that a person can review in one sitting: one concern, its own tests and doc updates, and it passes `pnpm check` on its own, so every commit on the branch could be merged by itself.
 
 Rules for slices:
 
-- **One slice at a time.** Build it, review it, merge it, and only then start the next. Never build several slices of a phase together: a correction in review would force changes in the others.
+- **One slice at a time.** Build it, review it, commit it to the phase branch, and only then start the next. Never build several slices of a phase together: a correction in review would force changes in the others.
 - If a review answer affects a later slice, fix only the slice under review and note which later slice will need changes. Do not pre-build it.
-- After a merge, check `main` (a fresh clone, then `pnpm check`) before starting the next slice.
+- After each slice, check the phase branch (a fresh clone of the branch, then `pnpm check`) before starting the next slice. After the phase is merged, check `main` the same way.
+- **One branch per phase, one commit per slice.** The phase branch is merged to main with a merge commit, never squashed, so the per-slice commits stay in history and can be reviewed one by one. A fix outside the phase gets its own branch from `main` and its own pull request; the phase branch then takes it with `git merge main`.
 - Change the spec before or together with the behaviour. When plans or decisions change, update the plan (checklist, status, log) and the decision log in the same slice. Never delete an ADR: add a new one and mark the old one superseded.
 - The slice list can change as a phase unfolds. Update the **Slices** line when it does.
 
@@ -165,3 +166,4 @@ Rules for slices:
 | 2026-11-28 | Phase 3 split into 11 slices, with DeepSeek as the only model for now (ADR-026); none started.                                                                                                                                                                                      |
 | 2026-11-28 | Phase 3 slice 1: eval case format (`evals/case.ts`), JSONL loader, ground truth computed from the seeded dataset by a separate implementation of the rules (`evals/truth.ts`), `pnpm evals:sheet` answer sheet, seven format examples (ADR-027). No real cases yet.                 |
 | 2026-11-29 | Phase 3 slice 2: scoring (`evals/score.ts`, `evals/match.ts`, `evals/transcript.ts`): tool selection, arguments, answer, refusal and call counts per transcript, with the matching rules and their limits in spec 9.3 (ADR-028). No runner yet.                                     |
+| 2026-11-29 | Workflow: one branch per phase and one commit per slice; fixes outside the phase get their own branch (ADR-029).                                                                                                                                                                    |
