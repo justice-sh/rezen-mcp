@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CaseError, CaseSchema, type CaseSpec } from "../evals/case.js";
 import { evalDataset } from "../evals/config.js";
+import { scoreTranscript } from "../evals/score.js";
 import { classRows, expectedGrade, resolveCase } from "../evals/truth.js";
 import { computeStudentResult, rankStudents } from "../src/domain/grading.js";
 import { CLASS_ID, SCHOOL_ID, edgeCaseDataset } from "./fixtures.js";
@@ -88,7 +89,11 @@ describe("expected answers on the hand-built edge dataset", () => {
 
   it("top_ranked lists ranked rows in order, and refuses a cut inside a tie", () => {
     const top3 = resolveEdge([{ kind: "top_ranked", classId: CLASS_ID, term: T1, count: 3 }]).truth;
-    expect(top3.sequences[0]?.map((f) => f.label)).toEqual(["Ada Okoro", "Bola Eze", "Chi Musa"]);
+    // Ada and Bola share first place, so only each of them before Chi is required.
+    expect(top3.sequences.map((s) => s.map((f) => f.label))).toEqual([
+      ["Ada Okoro", "Chi Musa"],
+      ["Bola Eze", "Chi Musa"],
+    ]);
     expect(() =>
       resolveEdge([{ kind: "top_ranked", classId: CLASS_ID, term: T1, count: 1 }]),
     ).toThrow(/inside a tie on 160/);
@@ -102,7 +107,19 @@ describe("expected answers on the hand-built edge dataset", () => {
       { kind: "top_ranked", classId: CLASS_ID, term: T1, count: "all" },
     ]).truth;
     expect(labels(t.required).slice(-2)).toEqual(["Dayo Obi (unranked)", "Emeka Sani (unranked)"]);
-    expect(t.sequences[0]).toHaveLength(4);
+    expect(t.sequences.map((s) => s.map((f) => f.label))).toEqual([
+      ["Ada Okoro", "Chi Musa"],
+      ["Bola Eze", "Chi Musa"],
+      ["Chi Musa", "Fola Ojo"],
+    ]);
+  });
+
+  it("top_ranked lets tied students come in either order but keeps the positions in order", () => {
+    const c = resolveEdge([{ kind: "top_ranked", classId: CLASS_ID, term: T1, count: 3 }]);
+    const answer = (text: string) => scoreTranscript(c, { calls: [], answer: text }).answer;
+    expect(answer("Ada Okoro 160, Bola Eze 160, Chi Musa 120")).toBe(true);
+    expect(answer("Bola Eze 160, Ada Okoro 160, Chi Musa 120")).toBe(true);
+    expect(answer("Chi Musa 120, Ada Okoro 160, Bola Eze 160")).toBe(false);
   });
 
   it("missing_scores lists a missing part and a missing entry", () => {
