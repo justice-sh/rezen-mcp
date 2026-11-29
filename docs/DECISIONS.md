@@ -183,3 +183,10 @@ An **ADR** (Architecture Decision Record) is a short note on one decision that s
 - **Context:** The plan asked for at least two models, but the maintainer will use DeepSeek alone for now and wants to test other models later.
 - **Decision:** The runner talks to models through a `ModelAdapter` interface and a registry of named models, with one OpenAI-compatible adapter and DeepSeek as the first entry; repeated runs, not a second model, show variance.
 - **Consequences:** Phase 3 can finish with one model, but the results cannot show how models differ until another is added, which is one registry entry or one new adapter.
+
+## ADR-027: Eval cases name a ground-truth question; the answer comes from an oracle that does not use the grading code
+
+- **Status:** Accepted (2026-11-28)
+- **Context:** Eval expectations must be right and must stay right when the dataset or the grading rules change, and a person has to be able to check them.
+- **Decision:** A case holds a prompt, acceptable tool-call routes and one or more ground-truth questions (`top_ranked`, `tie_group` and so on); `evals/truth.ts` computes the required, ordered and forbidden facts from the seeded dataset (seed 42) with its own implementation of the rules in the spec, and `pnpm evals:sheet` prints the data behind every expectation.
+- **Consequences:** No expected number is ever typed into a case, and a bug in `src/domain/grading.ts` cannot hide in the expectations because a test compares the two on every class and term; the cost is a second, small implementation of the grading rules to keep in step, and a question that does not fit the dataset (a cut through a tie, a class with no gaps) is an error rather than a weak case.

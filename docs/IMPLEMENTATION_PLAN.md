@@ -9,7 +9,7 @@ Phases are small enough to finish in days, and each has **exit criteria**: a pha
 | 0     | Scaffold and docs                      | 2026-11-20 | Done        |
 | 1     | Core tools                             | 2026-11-27 | Done        |
 | 2     | Postgres, tenancy, auth                | 2026-12-02 | Done        |
-| 3     | Eval suite                             | 2026-12-07 | Not started |
+| 3     | Eval suite                             | 2026-12-07 | In progress |
 | 4     | HTTP transport, deployment, benchmarks | 2026-12-10 | Not started |
 | 5     | Polish and launch                      | 2026-12-14 | Not started |
 
@@ -163,3 +163,4 @@ Rules for slices:
 | 2026-11-27 | Phase 2 slice 11: row-level security. Role `rezen_app` (read-only, no tokens), policies on `schools`, `classes`, `students` and `scores`, every query run as that role for one school; `DataStore.repositoryFor` replaces `repository` (ADR-024). The isolation matrix is slice 12. |
 | 2026-11-28 | Phase 2 slice 12 and phase complete: the isolation matrix (every tool, every ID of the other school, with each layer alone and both, plus a control that leaks) and a test that `.env.example` is complete and loads (ADR-025). All exit criteria are met.                          |
 | 2026-11-28 | Phase 3 split into 11 slices, with DeepSeek as the only model for now (ADR-026); none started.                                                                                                                                                                                      |
+| 2026-11-28 | Phase 3 slice 1: eval case format (`evals/case.ts`), JSONL loader, ground truth computed from the seeded dataset by a separate implementation of the rules (`evals/truth.ts`), `pnpm evals:sheet` answer sheet, seven format examples (ADR-027). No real cases yet.                 |

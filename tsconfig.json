@@ -19,6 +19,7 @@
   },
   "include": [
     "src",
+    "evals",
     "tests",
     "scripts",
     "vitest.config.ts",
