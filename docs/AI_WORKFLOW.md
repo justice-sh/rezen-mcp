@@ -12,7 +12,7 @@ AI assistants help build this project. This document defines how, so the work st
 
 ## The loop
 
-1. Take the next slice of the current phase. At the start of a phase, propose the slice list and wait for the maintainer to confirm it. Each phase has one branch, `<author>-phase-<n>` (`<author>` is the person doing the work, so two people never share a branch name), and each slice is one commit on it.
+1. Take the next slice of the current phase. At the start of a phase, propose the slice list and wait for the maintainer to confirm it. Each phase has one branch, `<author>-phase-<n>` (`<author>` is the person doing the work, so two people never share a branch name), and each slice is one commit on it. Once the first slice is pushed, open a draft pull request into `main`, so CI runs on every push.
 2. Update the spec if behaviour changes (human reviews the spec diff first).
 3. Ask the AI for tests first, or alongside the implementation.
 4. Run `pnpm check`.
@@ -20,7 +20,7 @@ AI assistants help build this project. This document defines how, so the work st
 6. Commit the slice to the phase branch with a Conventional Commit message. AI-assisted commits carry the trailer `Assisted-by: Claude`. Amend the commit while it is unpushed; once pushed, add a small follow-up commit instead of rewriting history.
 7. Tick the task in the plan, and add a line to the plan's status log.
 8. Check the phase branch (fresh clone of the branch, `pnpm check`) before starting the next slice.
-9. When the phase is finished, open one pull request from the phase branch and merge it with a merge commit, so the per-slice commits stay in history. Then check `main` the same way.
+9. When the phase is finished, mark the pull request ready for review and merge it with a merge commit, so the per-slice commits stay in history. Then check `main` the same way.
 
 ## Fixes outside the phase
 
