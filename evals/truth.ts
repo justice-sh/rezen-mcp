@@ -145,6 +145,32 @@ function inRankOrder(rows: Row[]): Row[] {
   return [...ranked, ...rows.filter((r) => r.position === null)];
 }
 
+/**
+ * The order the answer must keep. Students at different positions must come in position
+ * order; students who share a position (a tie) may come in either order, because nothing
+ * in the question says which of them goes first.
+ */
+function rankSequences(ranked: Row[]): Fact[][] {
+  const groups: Row[][] = [];
+  for (const r of ranked) {
+    const last = groups[groups.length - 1];
+    if (last !== undefined && last[0]?.position === r.position) last.push(r);
+    else groups.push([r]);
+  }
+  if (groups.length < 2) return [];
+  if (groups.every((g) => g.length === 1)) {
+    return [groups.map((g) => nameFact((g[0] as Row).student.name))];
+  }
+  // With ties, one pair per student in a position and student in the next position.
+  return groups
+    .slice(1)
+    .flatMap((next, i) =>
+      (groups[i] as Row[]).flatMap((a) =>
+        next.map((b) => [nameFact(a.student.name), nameFact(b.student.name)]),
+      ),
+    );
+}
+
 // --- facts ---
 
 const nameFact = (name: string): Fact => ({ label: name, anyOf: [[name]] });
@@ -332,7 +358,7 @@ function resolveTruth(ctx: Context, spec: TruthSpec): GroundTruth {
                 anyOf: [[r.student.name, String(r.total)]],
               },
         ),
-        sequences: rankedShown.length > 1 ? [rankedShown.map((r) => nameFact(r.student.name))] : [],
+        sequences: rankSequences(rankedShown),
       };
     }
 
