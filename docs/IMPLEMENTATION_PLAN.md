@@ -34,7 +34,7 @@ Rules for slices:
 - **One slice at a time.** Build it, review it, commit it to the phase branch, and only then start the next. Never build several slices of a phase together: a correction in review would force changes in the others.
 - If a review answer affects a later slice, fix only the slice under review and note which later slice will need changes. Do not pre-build it.
 - After each slice, check the phase branch (a fresh clone of the branch, then `pnpm check`) before starting the next slice. After the phase is merged, check `main` the same way.
-- **One branch per phase, one commit per slice.** The phase branch is merged to main with a merge commit, never squashed, so the per-slice commits stay in history and can be reviewed one by one. A fix outside the phase gets its own branch from `main` and its own pull request; the phase branch then takes it with `git merge main`.
+- **One branch per phase, one commit per slice.** Open a draft pull request once the first slice is pushed, so CI runs on every push; mark it ready when the phase is done. The phase branch is merged to main with a merge commit, never squashed, so the per-slice commits stay in history and can be reviewed one by one. A fix outside the phase gets its own branch from `main` and its own pull request; the phase branch then takes it with `git merge main`.
 - Change the spec before or together with the behaviour. When plans or decisions change, update the plan (checklist, status, log) and the decision log in the same slice. Never delete an ADR: add a new one and mark the old one superseded.
 - The slice list can change as a phase unfolds. Update the **Slices** line when it does.
 

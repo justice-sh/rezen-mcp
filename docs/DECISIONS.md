@@ -202,5 +202,5 @@ An **ADR** (Architecture Decision Record) is a short note on one decision that s
 
 - **Status:** Accepted (2026-11-29); changes the one-pull-request-per-slice rule in the plan
 - **Context:** A branch and a merge for every slice made small, reviewable changes cost more in overhead than they were worth.
-- **Decision:** A phase lives on one branch (`<author>-phase-<n>`) with one commit per slice, merged to `main` with a merge commit, and anything outside the phase gets its own branch; CI runs on every push to any branch.
-- **Consequences:** Reviewers can still go commit by commit and `main` takes fewer merges, but a pushed commit is corrected with a follow-up commit rather than rewritten, and a fix to `main` mid-phase must be merged into the phase branch with `git merge main`.
+- **Decision:** A phase lives on one branch (`<author>-phase-<n>`) with one commit per slice, merged to `main` with a merge commit, and anything outside the phase gets its own branch; the phase's pull request is opened as a draft after the first slice is pushed, so the unchanged CI (pull requests, and pushes to `main`) checks every push.
+- **Consequences:** Reviewers can still go commit by commit and `main` takes fewer merges, and CI needs no special trigger, but a pushed commit is corrected with a follow-up commit rather than rewritten, and a fix to `main` mid-phase must be merged into the phase branch with `git merge main`.
