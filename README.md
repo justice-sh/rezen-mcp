@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets AI assistants answer questions about school results (classes, scores, rankings, report-card data), with a tested tool surface and a reproducible eval suite.
 
-> **Status: Phase 2 done (Postgres, tenancy, auth). Phase 3 (evals) is next.** The grading logic and the read-only tools work. The server reads Postgres only and serves one school, chosen by a token, and a test matrix proves that one school can never read another's data. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for what's next.
+> **Status: Phase 2 done (Postgres, tenancy, auth). Phase 3 (evals) is in progress.** The grading logic and the read-only tools work. The server reads Postgres only and serves one school, chosen by a token, and a test matrix proves that one school can never read another's data. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for what's next.
 
 > **All data in this repository is synthetic.** No real students, schools or records are used, ever.
 
@@ -121,6 +121,14 @@ Things to try:
 
 Press `Ctrl+C` in the terminal to stop it. The Inspector also has a CLI mode that is handy in scripts: `pnpm exec mcp-inspector --cli tsx src/index.ts --method tools/list`.
 
+## Evals
+
+Evals measure how well an assistant uses the tools. The case format, how expected answers are computed and how to check them are in [spec section 9](docs/FEATURE_SPEC.md). The runner and results are still to come (Phase 3). To see the format working now, print the answer sheet for the examples; it needs no database:
+
+```bash
+pnpm evals:sheet evals/examples/sample-cases.jsonl
+```
+
 ## Tools
 
 | Tool                  | Status | Purpose                                                 |
@@ -154,6 +162,7 @@ src/
   db/          Postgres connection layer (docker or local provider), schema, seed, PostgresRepository
   server.ts    builds the MCP server and registers tools
   index.ts     stdio entry point
+evals/         eval case format, ground truth and answer sheet (runner to come)
 tests/         unit tests and tests through a real MCP client
 scripts/       seed, migrate and token scripts
 docs/          spec, plan, decision log, AI workflow

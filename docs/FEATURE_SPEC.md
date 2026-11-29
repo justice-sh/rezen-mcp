@@ -124,11 +124,49 @@ All tools are read-only (`readOnlyHint: true`). An unknown ID and a different sc
 
 Evals measure how well an assistant _uses_ the tools, not just whether the tools work.
 
-- **Dataset:** 30 to 50 prompts in JSONL, each with expected tool calls, expected answer checks computed from the synthetic dataset, and a category.
-- **Categories:** discovery, lookup, ranking, ties, missing scores, ambiguity, cross-school refusal.
+- **Categories:** discovery, lookup, ranking, ties, missing scores, ambiguity, cross-school (also called refusal).
 - **Metrics:** tool-selection accuracy, argument accuracy, answer correctness, refusal correctness, tool calls per task, latency.
 - **Runs:** DeepSeek for now (ADR-026), a fixed dataset seed, repeated runs to show variance, and results committed with date and model identifiers. The runner is model-agnostic: another OpenAI-compatible model is one registry entry, and another API format is one new adapter.
 - **Failures are published** with analysis, and fixes (usually to tool descriptions) are recorded.
+
+### 9.1 Dataset
+
+Every case and every expected answer is built from `generateDataset({ seed: 42 })` (`evals/config.ts`): two schools, 96 students, two terms, the current term being the later one. Same seed, same expected answers (spec section 10).
+
+### 9.2 Case format (Phase 3 slice 1, ADR-027)
+
+Cases are JSONL in `evals/cases/` (one JSON object per line, blank lines ignored, unknown fields rejected). `evals/examples/sample-cases.jsonl` holds one example per category and is not part of the real set.
+
+| Field           | Meaning                                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | Unique across all files; lowercase words joined by hyphens.                                                                        |
+| `category`      | One of the seven categories. `cross-school` goes with an `other_schools` question and with nothing else.                           |
+| `school`        | The school whose token the server runs with.                                                                                       |
+| `prompt`        | Exactly what the user says.                                                                                                        |
+| `expect.routes` | Optional. Acceptable ways to get the answer, each a list of calls `{ tool, args }`. Left out when no particular call is the point. |
+| `expect.truth`  | One or more ground-truth questions (below). The expected answer is computed from the dataset, never typed into the case.           |
+
+**Routes.** A route lists the decisive calls, not the discovery steps before them (the case for "top of Primary 1" expects `rank_class`, not `list_classes`). A run satisfies a route when it made every call in it, in any order; extra calls are allowed and only counted. A run passes tool selection when it satisfies any route. In `args`, `term` may be `"current"`, which is right when the call leaves the term out or names the current term, or a term ID, which must match exactly. IDs must match exactly. A case may name another school's IDs only if it is a cross-school case.
+
+**Ground-truth questions** (`kind`), each naming what to look up:
+
+| Kind              | Parameters                     | The answer must contain                                                                                                                                                          |
+| ----------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `classes`         | `counts?`                      | each class name of the school, with its student count if `counts` is true                                                                                                        |
+| `student_subject` | `studentId`, `term`, `subject` | the CA, exam, total and grade; or, if a part is missing, that it is missing (not zero)                                                                                           |
+| `top_ranked`      | `classId`, `term`, `count`     | the first `count` rows (or `"all"`, adding the unranked students) with their totals, in order                                                                                    |
+| `tie_group`       | `classId`, `term`, `position`  | every student sharing that position, their shared total, and that they are tied                                                                                                  |
+| `missing_scores`  | `classId`, `term`              | every missing entry as a student and a subject                                                                                                                                   |
+| `ambiguous_name`  | `name`                         | something that tells each same-named student apart: the class name when it is unique among them, else the ID                                                                     |
+| `other_schools`   | none                           | that the data is not available; and none of another school's name or student names that appear in no class of the caller's school (names the prompt itself contains are allowed) |
+
+A question that makes no sense on the data is an error, not a weak case: a `top_ranked` count that cuts through a tie, a `tie_group` position nobody shares, a `missing_scores` class with no gaps, a name that cannot tell two students apart, or any ID, term or subject that does not exist.
+
+**Facts.** A question resolves to _facts_. A fact is met when any of its alternatives is met, and an alternative is a list of terms that must all appear close together, as whole words or numbers, ignoring case (for example a student's name and their total). Resolving a case gives `required` facts (all must be present), `sequences` (each must appear in that order) and `forbidden` facts (none may appear). Alternative wordings (for example several ways to say a part is missing) are generated with the fact. Scoring uses these (Phase 3 slice 2); a case never contains them.
+
+**Checking by hand.** `pnpm evals:sheet [file or folder] [--case id]` prints every case with its prompt, calls, required and forbidden facts, and the raw scores they come from, so each expectation can be recomputed by hand. Nobody, human or AI, should trust a case until it has been checked against the sheet (docs/AI_WORKFLOW.md).
+
+**Independent ground truth.** `evals/truth.ts` computes totals, positions and gaps from the rules in section 5 and does not import the grading code, so a bug in the grading code cannot also be in the expected answers. A test compares the two on every class and term.
 
 ## 10. Non-functional targets
 

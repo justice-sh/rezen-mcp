@@ -33,6 +33,7 @@
     "test:db:setup": "cross-env NODE_ENV=test tsx scripts/test-db-setup.ts",
     "test:db:purge": "cross-env NODE_ENV=test tsx scripts/test-db-purge.ts",
     "seed": "tsx scripts/seed.ts",
+    "evals:sheet": "tsx scripts/evals-sheet.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "keywords": [
