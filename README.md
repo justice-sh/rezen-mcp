@@ -123,7 +123,7 @@ Press `Ctrl+C` in the terminal to stop it. The Inspector also has a CLI mode tha
 
 ## Evals
 
-Evals measure how well an assistant uses the tools. The case format, how expected answers are computed and how to check them are in [spec section 9](docs/FEATURE_SPEC.md). The runner and results are still to come (Phase 3). To see the format working now, print the answer sheet for the examples; it needs no database:
+Evals measure how well an assistant uses the tools. The case format, how expected answers are computed and how to check them are in [spec section 9](docs/FEATURE_SPEC.md). Scoring a run is built (section 9.3); the runner and results are still to come (Phase 3). To see the format working now, print the answer sheet for the examples; it needs no database:
 
 ```bash
 pnpm evals:sheet evals/examples/sample-cases.jsonl
@@ -162,7 +162,7 @@ src/
   db/          Postgres connection layer (docker or local provider), schema, seed, PostgresRepository
   server.ts    builds the MCP server and registers tools
   index.ts     stdio entry point
-evals/         eval case format, ground truth and answer sheet (runner to come)
+evals/         eval case format, ground truth, answer sheet and scoring (runner to come)
 tests/         unit tests and tests through a real MCP client
 scripts/       seed, migrate and token scripts
 docs/          spec, plan, decision log, AI workflow

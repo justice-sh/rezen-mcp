@@ -101,7 +101,7 @@ Rules for slices:
 
 - [ ] Eval format and runner (`evals/`), model-agnostic
 - [ ] 30 to 50 cases across all categories in the spec
-- [ ] Programmatic grading against ground truth from the dataset
+- [x] Programmatic grading against ground truth from the dataset
 - [ ] Results written to `evals/results/` with date, model identifiers and dataset seed
 - [ ] Run against DeepSeek, with a runner that takes other models later without changes (ADR-026)
 - [ ] Failure analysis: why each failure happened, and what was changed (usually tool descriptions)
@@ -164,3 +164,4 @@ Rules for slices:
 | 2026-11-28 | Phase 2 slice 12 and phase complete: the isolation matrix (every tool, every ID of the other school, with each layer alone and both, plus a control that leaks) and a test that `.env.example` is complete and loads (ADR-025). All exit criteria are met.                          |
 | 2026-11-28 | Phase 3 split into 11 slices, with DeepSeek as the only model for now (ADR-026); none started.                                                                                                                                                                                      |
 | 2026-11-28 | Phase 3 slice 1: eval case format (`evals/case.ts`), JSONL loader, ground truth computed from the seeded dataset by a separate implementation of the rules (`evals/truth.ts`), `pnpm evals:sheet` answer sheet, seven format examples (ADR-027). No real cases yet.                 |
+| 2026-11-29 | Phase 3 slice 2: scoring (`evals/score.ts`, `evals/match.ts`, `evals/transcript.ts`): tool selection, arguments, answer, refusal and call counts per transcript, with the matching rules and their limits in spec 9.3 (ADR-028). No runner yet.                                     |
