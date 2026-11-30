@@ -187,6 +187,16 @@ Each failed check says what failed: the missing fact labels, the broken order as
 
 **Limits.** Matching is lexical, with no second model judging answers. So it can pass a number that sits within ten words of the wrong name, or a sentence that denies a fact ("Zara Eze did not score 48"), and a plain number or grade can be met by an unrelated word. It can also fail a correct answer that is worded oddly. Failed runs must be read by a person: the results (slice 4) keep each final answer, and `proximity` can be tightened to test how much depends on it.
 
+### 9.4 Runner (Phase 3 slice 3, ADR-030)
+
+`pnpm evals --model <name> [file or folder] [--case id]` runs each case against the real server and scores it (section 9.3). It needs the app database, migrated and seeded with the eval dataset (`pnpm pre-deploy`); it checks that before running and stops if the database holds anything else (current term, students and scores of every class in every term).
+
+- **Per case:** a fresh server for the case's school (the school's view over Postgres under row-level security, as in a real session; the token step is skipped because the case names the school) and a fresh MCP client. The model sees the tools exactly as the server advertises them, the user's prompt as the only user message, and a short system prompt that says what the tools are for and nothing about how they behave (`SYSTEM_PROMPT` in `evals/runner.ts`).
+- **Loop:** the model replies with tool calls or a final answer. Calls run in order against the server and each result goes back as a tool message, errors included. A call the server rejects, or to a tool that does not exist, is recorded with `isError` and shown to the model like any other result. After 10 model turns without an answer the run stops with an empty answer and the reason `step-limit`.
+- **Errors:** a model that cannot be reached or gives an unusable reply (`ModelError`) is recorded as an error for that case, is never scored as a wrong answer, and does not stop the run. Any other error stops it.
+- **Models:** a `ModelAdapter` has an `id` and one method, `complete`, that takes the system prompt, the conversation and the tools and returns text and tool calls. The registry (`evals/models.ts`) maps names to adapters; `idle` never calls a tool and never answers, to prove the harness fails what it should, and a scripted model drives the runner in tests. DeepSeek arrives with slice 5.
+- **Output:** one line per case (pass, fail with the reasons from section 9.3, or error) and a total. Result files with repeats, dates and model identifiers come with slice 4.
+
 ## 10. Non-functional targets
 
 These are targets to validate in Phase 4, not claims.

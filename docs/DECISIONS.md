@@ -204,3 +204,10 @@ An **ADR** (Architecture Decision Record) is a short note on one decision that s
 - **Context:** A branch and a merge for every slice made small, reviewable changes cost more in overhead than they were worth.
 - **Decision:** A phase lives on one branch (`<author>-phase-<n>`) with one commit per slice, merged to `main` with a merge commit, and anything outside the phase gets its own branch; the phase's pull request is opened as a draft after the first slice is pushed, so the unchanged CI (pull requests, and pushes to `main`) checks every push.
 - **Consequences:** Reviewers can still go commit by commit and `main` takes fewer merges, and CI needs no special trigger, but a pushed commit is corrected with a follow-up commit rather than rewritten, and a fix to `main` mid-phase must be merged into the phase branch with `git merge main`.
+
+## ADR-030: The runner talks to models through a small adapter and to the server through a real MCP client
+
+- **Status:** Accepted (2026-11-30)
+- **Context:** Evals must measure what an assistant does with the tools the server really advertises, with any model, and without an API key in tests. Slice 5 adds the first real model, so the interface had to exist first.
+- **Decision:** `ModelAdapter.complete(system, messages, tools)` returns text and tool calls, and nothing else about a provider leaks past it. Each case runs on a fresh in-memory MCP session of the real server for the case's school, over the same school view and row-level security as production, with the token step skipped. A scripted model tests the loop and an `idle` model proves the harness fails a model that does nothing. A database that does not hold the seed-42 dataset stops the run, and a model that cannot be reached is an error, never a wrong answer.
+- **Consequences:** Adding a model is a registry entry or one adapter, and the loop, the scorer and the tests do not change. Token checking is not exercised by evals (it has its own tests), the runner has no retries or rate limiting until a real adapter needs them, and one fixed system prompt is part of what the results measure.
