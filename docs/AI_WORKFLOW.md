@@ -29,6 +29,14 @@ A fix or change that is not part of the current phase gets its own branch (`<aut
 - **The fix does not need the phase's work.** Branch from `main`, fix, merge. Then bring it into the phase branch with `git merge main` and carry on.
 - **The fix needs the phase's finished slices.** Commit the fix on the phase branch as its own commit and merge the phase branch. This ships every slice committed so far, so do it only when `main` is fine with them. Every commit passes `pnpm check` on its own, so the tip is always mergeable.
 
+## Local commit notes
+
+Commit messages and PR text are drafted in git-ignored files under `.local/`, so they stay out of the repository. They are never committed.
+
+- `.local/<phase>.commit.md` (for example `.local/phase-3.commit.md`): one file per phase. It holds the phase branch name, one commit message per slice in order (the slice number as a heading, each message in its own code block), and the phase PR title and description, kept up to date as slices land. Delete or prune it once the phase is merged.
+- `.local/commit.md`: fixes and changes outside a phase. It holds the branch name, commit message, PR title and description, each in its own code block. Replace its content when the next one comes.
+- An agent working inside the clone creates and updates these files. An agent that cannot reach the folder gives the same text in its reply instead.
+
 ## What AI does here
 
 - Drafts docs, tests, scaffolding and implementations for a task.
