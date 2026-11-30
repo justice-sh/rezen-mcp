@@ -1,5 +1,7 @@
 # rezen-mcp
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/justice-sh-rezen-mcp-4umg8w)](https://m8ven.ai/mcp/justice-sh-rezen-mcp-4umg8w?s=readme)
+
 An [MCP](https://modelcontextprotocol.io) server that lets AI assistants answer questions about school results (classes, scores, rankings, report-card data), with a tested tool surface and a reproducible eval suite.
 
 > **Status: Phase 2 done (Postgres, tenancy, auth). Phase 3 (evals) is in progress.** The grading logic and the read-only tools work. The server reads Postgres only and serves one school, chosen by a token, and a test matrix proves that one school can never read another's data. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for what's next.
